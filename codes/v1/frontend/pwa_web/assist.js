@@ -1,5 +1,12 @@
 import { distance, nearby, status } from './model.js'
 
+export function gpsQuality({ coords, timestamp }, now = Date.now()) {
+  if (!Number.isFinite(timestamp) || now - timestamp > 30000) return 'stale'
+  if (!Number.isFinite(coords.accuracy) || coords.accuracy < 0 || coords.accuracy > 150)
+    return 'coarse'
+  return 'usable'
+}
+
 export function bearing([x, y], [u, v]) {
   const rad = Math.PI / 180
   const delta = (u - x) * rad

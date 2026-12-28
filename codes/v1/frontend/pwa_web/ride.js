@@ -1,5 +1,5 @@
 import { distance, directions } from './model.js'
-import { travelHeading, recommend, announcement } from './assist.js'
+import { travelHeading, recommend, announcement, gpsQuality } from './assist.js'
 
 const $ = (id) => document.getElementById(id)
 
@@ -22,7 +22,7 @@ export function createRide({
   if (!speech || !window.SpeechSynthesisUtterance) voice.disabled = true
 
   function speak(text) {
-    if (!text || !voice.value || !speech || document.hidden) return
+    if (trip?.manual || !text || !voice.value || !speech || document.hidden) return
     speech.cancel()
     const utterance = new SpeechSynthesisUtterance(text)
     utterance.lang = voice.value
@@ -119,7 +119,7 @@ export function createRide({
           ' HKT'
         : ''
     $('recommendation').innerHTML =
-      `<small>${first.ahead ? 'Ahead' : 'Nearby'} · ${format(first.dist)}</small>
+      `<small>${trip.manual ? 'From map pin' : first.ahead ? 'Ahead' : 'Nearby'} · ${format(first.dist)}</small>
       <h2>${escape(first.name)}</h2>${first.zh ? '<div>' + escape(first.zh) + '</div>' : ''}
       <p>${escape(label(first))}${reportTime}</p>`
     $('tripActions').hidden = false
@@ -148,6 +148,8 @@ export function createRide({
   function unwatch() {
     if (trip.watch !== null) navigator.geolocation.clearWatch(trip.watch)
     trip.watch = null
+    trip.request = null
+    clearTimeout(trip.waitTimer)
     clearTimeout(trip.timeout)
     trip.fix = null
     trip.anchor = null
@@ -158,6 +160,8 @@ export function createRide({
     const last = trip.fix?.xy
     unwatch()
     trip = null
+    $('gpsHelp').hidden = true
+    voice.disabled = !speech || !window.SpeechSynthesisUtterance
     clearTarget('')
     layer.remove()
     document.body.classList.remove('riding')
@@ -166,17 +170,80 @@ export function createRide({
     if (message) toast(message)
   }
 
+  function gpsHelp(state, hint) {
+    clearTimeout(trip.waitTimer)
+    clearTarget('')
+    $('gpsState').textContent = state
+    $('gpsHint').textContent = hint
+    $('gpsHelp').hidden = false
+  }
+
+  function choosePoint(xy) {
+    if (!trip || $('gpsHelp').hidden) return
+    unwatch()
+    trip.manual = true
+    voice.disabled = true
+    trip.fix = { xy, heading: null }
+    gpsHelp(
+      'Map pin · GPS off',
+      'Tap another point to move the pin. Retry GPS to resume live tracking.',
+    )
+    refresh()
+  }
+
   function watch() {
     const session = trip
+    const request = Symbol()
+    session.request = request
+    session.manual = false
+    voice.disabled = !speech || !window.SpeechSynthesisUtterance
+    const active = () => trip === session && trip.request === request && !document.hidden
+    $('gpsHelp').hidden = true
     $('gpsState').textContent = 'Finding GPS…'
+    clearTarget('Allow location access to find nearby motorcycle parking.')
+    const fallback = () => {
+      if (!active()) return
+      trip.fix = null
+      clearTimeout(trip.timeout)
+      gpsHelp(
+        'GPS unavailable',
+        'Tap your location on the map to find parking, or retry GPS with precise location enabled.',
+      )
+    }
+    session.waitTimer = setTimeout(fallback, 10000)
     const received = ({ coords: c, timestamp }) => {
-      if (trip !== session || document.hidden) return
-      if (c.longitude < 113.75 || c.longitude > 114.55 || c.latitude < 22.1 || c.latitude > 22.6)
-        return stop('Parking Assist covers Hong Kong only.')
-      if (Date.now() - timestamp > 30000 || c.accuracy > 150) {
-        $('gpsState').textContent = 'Waiting for accurate GPS…'
+      if (!active()) return
+      const quality = gpsQuality({ coords: c, timestamp })
+      if (quality === 'stale') {
+        if (!trip.fix)
+          gpsHelp(
+            'Old GPS reading',
+            'Waiting for a fresh location. Tap the map to search from a pin, or retry GPS.',
+          )
         return
       }
+      if (c.longitude < 113.75 || c.longitude > 114.55 || c.latitude < 22.1 || c.latitude > 22.6)
+        return stop('Parking Assist covers Hong Kong only.')
+      if (quality === 'coarse') {
+        if (trip.fix) return
+        const estimated = Number.isFinite(c.accuracy) ? 'GPS ±' + format(c.accuracy) : 'Weak GPS'
+        gpsHelp(
+          estimated,
+          'Location is too imprecise for live guidance. Tap your location on the map to see parking now, or enable precise location and retry GPS.',
+        )
+        if (!trip.previewed) {
+          trip.previewed = true
+          const here = [c.latitude, c.longitude]
+          centre.setLatLng(here)
+          circle
+            .setLatLng(here)
+            .setRadius(Number.isFinite(c.accuracy) && c.accuracy > 0 ? c.accuracy : 1000)
+          map.fitBounds(circle.getBounds(), { maxZoom: 16, animate: false })
+        }
+        return
+      }
+      clearTimeout(trip.waitTimer)
+      $('gpsHelp').hidden = true
       const fix = {
         xy: [c.longitude, c.latitude],
         accuracy: c.accuracy,
@@ -195,9 +262,8 @@ export function createRide({
       $('gpsState').textContent = 'GPS ±' + Math.round(c.accuracy) + ' m'
       clearTimeout(trip.timeout)
       trip.timeout = setTimeout(() => {
-        if (trip !== session || document.hidden) return
+        if (!active()) return
         unwatch()
-        clearTarget('Waiting for a fresh location…')
         watch()
       }, 45000)
       refresh()
@@ -205,12 +271,10 @@ export function createRide({
     session.watch = navigator.geolocation.watchPosition(
       received,
       (err) => {
-        if (session !== trip || document.hidden) return
+        if (!active()) return
         if (err.code === 1)
           return stop('Location permission denied. Tap the map to search manually.')
-        $('gpsState').textContent = 'Waiting for GPS…'
-        trip.fix = null
-        clearTarget('GPS unavailable. Retrying automatically.')
+        fallback()
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 },
     )
@@ -220,10 +284,19 @@ export function createRide({
     trip = { watch: null, skipped: new Set(exclude ? [exclude] : []), picks: [], spokenAt: 0 }
     $('tripBar').hidden = $('assist').hidden = false
     document.body.classList.add('riding')
-    clearTarget('Looking for nearby motorcycle parking…')
     map.invalidateSize()
     layer.addTo(map)
     watch()
+  }
+  $('retryGps').onclick = () => {
+    if (!trip) return
+    unwatch()
+    trip.previewed = false
+    watch()
+  }
+  $('manualSearch').onclick = () => {
+    stop()
+    $('query').focus()
   }
   $('stopTrip').onclick = () => stop()
   $('skip').onclick = () => {
@@ -242,12 +315,12 @@ export function createRide({
     refresh(true)
   }
   document.addEventListener('visibilitychange', () => {
-    if (!trip) return
+    if (!trip || trip.manual) return
     if (document.hidden) {
       unwatch()
       clearTarget('Tracking paused while hidden.')
     } else watch()
   })
   window.addEventListener('pagehide', () => stop())
-  return { start, stop, refresh, active: () => !!trip }
+  return { start, stop, refresh, choosePoint, active: () => !!trip }
 }

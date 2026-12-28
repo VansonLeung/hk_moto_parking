@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { announcement, recommend, travelHeading } from '../frontend/pwa_web/assist.js'
+import { announcement, recommend, travelHeading, gpsQuality } from '../frontend/pwa_web/assist.js'
 import { groupPlaces } from '../frontend/pwa_web/model.js'
 import { liveParks } from '../frontend/pwa_web/feeds.js'
 
@@ -81,4 +81,14 @@ test('Pages import uses hourly motorcycle reports and Hong Kong time', () => {
   assert.equal(features.length, 2)
   assert.equal(features[0].properties.report.at, '2026-12-28T11:00:00+08:00')
   assert.equal(features[1].properties.report, null)
+})
+
+test('GPS distinguishes approximate and stale locations from usable fixes', () => {
+  const quality = (accuracy, age = 0) =>
+    gpsQuality({ coords: { accuracy }, timestamp: 60000 - age }, 60000)
+  assert.equal(quality(150, 30000), 'usable')
+  assert.equal(quality(151), 'coarse')
+  assert.equal(quality(undefined), 'coarse')
+  assert.equal(quality(5, 30001), 'stale')
+  assert.equal(quality(1000, 90000), 'stale')
 })

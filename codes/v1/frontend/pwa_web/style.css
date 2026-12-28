@@ -890,3 +890,36 @@ dialog[open]:not(:modal) ~ * {
     margin: 12px 0;
   }
 }
+
+#gpsHelp {
+  margin-bottom: 12px;
+}
+#gpsHelp p {
+  margin-top: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.gps-options {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.gps-options button {
+  min-height: 44px;
+  padding: 0 10px;
+  flex: 1;
+  font-size: 14px;
+  border-radius: 10px;
+  background: #eef2f7;
+}
+#retryGps {
+  background: var(--ink);
+  color: white;
+}
+.riding:has(#gpsHelp:not([hidden])) .controls {
+  display: grid;
+}
+.riding #locate {
+  display: none;
+}

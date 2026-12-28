@@ -180,7 +180,9 @@ map.on('moveend', () => {
   else if (showingBays) renderBays()
 })
 map.on('click', (e) => {
-  if (!ride.active()) setOrigin([e.latlng.lng, e.latlng.lat])
+  const xy = [e.latlng.lng, e.latlng.lat]
+  if (ride.active()) ride.choosePoint(xy)
+  else setOrigin(xy)
 })
 $('here').onclick = () => setOrigin([map.getCenter().lng, map.getCenter().lat])
 $('radius').onchange = () => setOrigin(origin)

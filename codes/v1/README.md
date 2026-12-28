@@ -25,6 +25,7 @@ Open [MotoPark HK](http://127.0.0.1:8765). Allow the initial download to finish.
 ## Parking Assist
 
 - While safely stopped, choose **Find parking now** and allow location access. Keep the app visible. GPS updates pause while the browser is hidden, including when opening another navigation app.
+- If GPS is older than 30 seconds, less accurate than ±150 m or silent for 10 seconds, follow the on-screen prompt. Tap the map to search from a fixed pin without live tracking, choose **Search by name** to return to browsing or **Retry GPS** to restart location access. A precise fix resumes guidance automatically unless you have selected a manual method.
 - With a reliable course, **Ahead** means within 65 degrees of the direction of travel. Otherwise the app uses **Nearby**. It ranks up to four groups within 2 km using straight-line distance, direction, capacity, current reports and a small preference for the current target. It does not calculate one-way routes or predict street vacancies.
 - Choose a numbered alternative or use **Full · Next** to skip the entire current group. On a planned location, **Full here · find another** starts a search excluding that group. These actions only affect your session. Stop clears the skipped list and releases the GPS watch.
 - Select English or Cantonese for optional spoken suggestions and approach prompts. Speech depends on device voice support. The app does not access the microphone. Use all manual controls while safely stopped.
