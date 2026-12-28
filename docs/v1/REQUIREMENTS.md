@@ -1,0 +1,6 @@
+- obtain moto parking lot data from opendata
+- integrate with GIS mapping or backend API
+- show map of available motorcycle parking lots in Hong Kong
+- show nearby parking spaces and counts
+- bookmark favourites
+- provide driving directions to selected parking spaces

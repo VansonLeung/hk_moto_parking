@@ -1,0 +1,20 @@
+{
+  "name": "motopark-hk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build frontend/pwa_web",
+    "start": "npm run build && python3 backend/server.py",
+    "test": "python3 -m unittest discover -s backend && node --test tests/*.test.js",
+    "build:pages": "vite build frontend/pwa_web --mode pages --base ./ && python3 backend/export_pages.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "leaflet": "^1.9.4",
+    "leaflet.markercluster": "^1.5.3",
+    "lucide": "^1.96.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}
