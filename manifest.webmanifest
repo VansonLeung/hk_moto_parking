@@ -1,0 +1,9 @@
+{
+  "name": "MotoPark HK",
+  "short_name": "MotoPark",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#142640",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

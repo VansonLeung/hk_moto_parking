@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#142640" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" />
+    <title>MotoPark HK · Motorcycle parking</title>
+    <script type="module" crossorigin src="./assets/index-DrWraY5M.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DaNyzzYb.css">
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span data-icon="Motorbike"></span>MotoPark<span>HK</span></div>
+      <button id="saved" aria-pressed="false">
+        <i data-icon="Bookmark"></i>Favourites <b id="savedCount">0</b>
+      </button>
+      <button id="about" class="square" aria-label="Data sources and help">
+        <i data-icon="Info"></i>
+      </button>
+    </header>
+    <main>
+      <aside>
+        <div class="tools">
+          <div class="search">
+            <i data-icon="Search"></i>
+            <input
+              id="query"
+              type="search"
+              placeholder="Search street or car park"
+              aria-label="Search Hong Kong streets and car parks"
+              autocomplete="off"
+            />
+            <div id="matches" hidden></div>
+          </div>
+          <div class="filters" aria-label="Parking type">
+            <button data-filter="all" aria-pressed="true">All</button>
+            <button data-filter="street" aria-pressed="false">Street</button>
+            <button data-filter="carpark" aria-pressed="false">Car parks</button>
+            <button data-filter="available" aria-pressed="false">
+              <span class="dot"></span>Available
+            </button>
+          </div>
+        </div>
+        <div class="trip-bar" id="tripBar" hidden>
+          <div>
+            <small>Parking Assist</small>
+            <div id="gpsState" role="status"></div>
+          </div>
+          <label
+            >Voice
+            <select id="voice" aria-label="Voice announcements">
+              <option value="">Off</option>
+              <option value="zh-HK">粵語</option>
+              <option value="en-HK">English</option>
+            </select>
+          </label>
+          <button id="stopTrip">Stop</button>
+        </div>
+        <section class="results">
+          <section id="assist" aria-label="Parking Assist" hidden>
+            <div id="recommendation"></div>
+            <div id="tripActions" hidden>
+              <a id="navigate" target="_blank" rel="noopener noreferrer"
+                ><i data-icon="Navigation"></i>Directions</a
+              >
+              <button id="skip">Full · Next <i data-icon="ChevronRight"></i></button>
+            </div>
+            <div id="backups"></div>
+            <p id="tripStats"></p>
+            <p class="safety">
+              Keep this screen visible for GPS. Distances are straight lines. Use controls only when
+              safely stopped.
+            </p>
+          </section>
+          <dialog id="dialog" aria-label="Parking details">
+            <button id="close" class="square" aria-label="Close"><i data-icon="X"></i></button>
+            <div id="content"></div>
+          </dialog>
+          <div class="summary">
+            <div class="row">
+              <h1 id="heading">Nearby parking</h1>
+              <select id="radius" aria-label="Search radius">
+                <option value="200">200 m</option>
+                <option value="500" selected>500 m</option>
+                <option value="1000">1 km</option>
+                <option value="2000">2 km</option>
+              </select>
+            </div>
+            <div id="totals" role="status">Loading Hong Kong parking data…</div>
+            <button id="startTrip">
+              <i data-icon="Navigation"></i>Find parking now <span>搵位模式</span>
+            </button>
+          </div>
+          <div id="list"></div>
+        </section>
+      </aside>
+      <section id="map" aria-label="Hong Kong motorcycle parking map">
+        <button id="here" hidden><i data-icon="Search"></i>Search this area</button>
+        <div class="controls">
+          <button id="locate" class="square" aria-label="Use my location" title="Use my location">
+            <i data-icon="LocateFixed"></i>
+          </button>
+          <button id="plus" class="square" aria-label="Zoom in"><i data-icon="Plus"></i></button>
+          <button id="minus" class="square" aria-label="Zoom out"><i data-icon="Minus"></i></button>
+        </div>
+        <div id="dotControls" hidden>
+          <label for="dotSize">Dot size</label>
+          <input type="range" id="dotSize" min="4" max="32" step="2" />
+          <output id="dotValue" for="dotSize"></output>
+          <button id="dotAuto" aria-pressed="true" title="Size dots by zoom level">Auto</button>
+        </div>
+        <div class="legend"><span></span>Street <span></span>Car park <span></span>Available</div>
+      </section>
+    </main>
+    <div id="message" role="status" hidden></div>
+  </body>
+</html>
